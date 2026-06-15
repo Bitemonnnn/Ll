@@ -1,0 +1,45 @@
+_G.BoxFarm = true
+
+local player = game.Players.LocalPlayer
+local delayTime = 0.1
+
+local TakeBoxPos = Vector3.new(-23.70, 4.36, -456.97)
+local DropBoxPos = Vector3.new(49.30, 3.40, -473.44)
+
+local function firePromptRemote(targetPosition)
+    for _, obj in ipairs(workspace:GetDescendants()) do
+        if obj:IsA("ProximityPrompt") then
+            local parentPart = obj.Parent
+            if parentPart and parentPart:IsA("BasePart") then
+                if (parentPart.Position - targetPosition).Magnitude <= 20 then
+                    if obj:FindFirstChild("RemoteEvent") then
+                        obj.RemoteEvent:FireServer()
+                    else
+                        fireproximityprompt(obj)
+                    end
+                end
+            end
+        end
+    end
+end
+
+task.spawn(function()
+    while _G.BoxFarm do
+        local char = player.Character or player.CharacterAdded:Wait()
+        local hrp = char:WaitForChild("HumanoidRootPart", 5)
+        
+        if hrp then
+            hrp.CFrame = CFrame.new(TakeBoxPos)
+            task.wait(0.05)
+            firePromptRemote(TakeBoxPos)
+            task.wait(delayTime)
+            
+            hrp.CFrame = CFrame.new(DropBoxPos)
+            task.wait(0.05)
+            firePromptRemote(DropBoxPos)
+            task.wait(delayTime)
+        else
+            task.wait(1)
+        end
+    end
+end)
